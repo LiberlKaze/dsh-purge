@@ -10,6 +10,7 @@ import {extractAsar, overlayAsarUnpacked, verifyStagedAsar} from '../lib/extract
 
 const [, , root, version] = process.argv;
 const [offset, length, asarDigest, count] = {
+  '0.3.0-rc.2-mac-arm64': [0, 0, '680295f6d60ac5a85f253ade83ba17d1b6620a803eca2a96dd7f69c495c81c54', 3],
   '0.3.0-rc.1-win-x64': [889407, 310260044, 'a9d03513bcd6028132cb9e8061715a0ffb42267d027aff42a4a87f4d1b38ced1', 3],
   '0.3.0-rc.1-mac-arm64': [0, 0, 'a026d0973f8b6c10791ea3172414e97edfaeae12809012ef0a9cf0df7849c2ff', 3],
   'v0.14.1': [676815, 328789850, '54e7201a95263cbe605b729eabdf798d4ac4a50516615b28310c78c459ca84f3', 22],
@@ -29,7 +30,7 @@ const bytes = fs.readFileSync(archive);
 assert.equal(digest(bytes), asarDigest);
 const table = signedSidecars.get(digest(bytes.subarray(16, 16 + bytes.readUInt32LE(12))));
 assert.equal(table?.size, count);
-const official030 = version.startsWith('0.3.0-rc.1-');
+const official030 = version.startsWith('0.3.0-rc.');
 const stage = official030 ? path.join(root, 'isolated-030', 'resources', 'app') : path.join(root, 'stage');
 if (official030) fs.mkdirSync(path.dirname(stage), {recursive: true});
 extractAsar(archive, stage);
@@ -63,5 +64,5 @@ if (version === '0.3.0-rc.1-win-x64') {
 
 if (official030) {
   const {checkDesktopStage} = await import('./check-desktop-030.mjs');
-  await checkDesktopStage(stage);
+  await checkDesktopStage(stage, version.replace(/-(mac-arm64|win-x64)$/, ''));
 }

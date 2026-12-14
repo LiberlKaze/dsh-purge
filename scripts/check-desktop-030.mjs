@@ -5,7 +5,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 
-export async function checkDesktopStage(stage) {
+export async function checkDesktopStage(stage, version) {
+  const desktop = JSON.parse(fs.readFileSync(path.join(stage, 'package.json'), 'utf8'));
+  assert.equal(desktop.version, version);
   const root = fs.realpathSync(path.dirname(path.dirname(stage)));
   assert.equal(path.basename(root), 'isolated-030');
   const home = path.join(root, 'test-home');
@@ -78,5 +80,5 @@ export async function checkDesktopStage(stage) {
   assert.deepEqual((await revertAll(base)).errors, []);
   assert.deepEqual(snapshot(), before);
   assert.equal(hostCleanMarkersPresent(base), false);
-  console.log('0.3.0-rc.1:', first.applied, 'applied, no drift, repeat unchanged, rollback verified for', files.size, 'files');
+  console.log(version, first.applied, 'applied, no drift, repeat unchanged, rollback verified for', files.size, 'files');
 }
